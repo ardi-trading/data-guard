@@ -40,7 +40,7 @@ def stream(broken: bool) -> list[dict]:
     return rows
 
 
-def validate(rows: list[dict]) -> list[dict]:
+def validate(rows: list[dict], instrument: str = "SIM") -> list[dict]:
     seen, valid, result = set(), {"quote": [], "candle": []}, []
     last = {}
     for seq, row in enumerate(rows):
@@ -54,8 +54,10 @@ def validate(rows: list[dict]) -> list[dict]:
         except (ValueError, TypeError):
             t = None
             flags.append("missing timestamp")
-        if (row["instrument"], row["tick"]) != ("SIM", 0.01):
+        if (row["instrument"], row["tick"]) != (instrument, 0.01):
             flags.append("metadata")
+        if k == "quote" and not 0 < row["values"][0] <= row["values"][1]:
+            flags.append("invalid quote")
         if k == "candle":
             o, h, l, c = row["values"]
             if not l <= min(o, c) <= max(o, c) <= h:
@@ -82,7 +84,31 @@ def validate(rows: list[dict]) -> list[dict]:
     return result
 
 
+def mixed() -> list[dict]:
+    # Validate streams independently, then translate local receipt IDs.
+    books = [stream(True), stream(False)]
+    for row in books[1]:
+        row["instrument"] = "ALT"
+        row["values"] = [x * 2 for x in row["values"]]
+    books[1][3]["values"] = [205, 201]
+    books[1][15]["values"] = [0, 200]
+    result = []
+    streams = [validate(book, name) for book, name in zip(books, ["SIM", "ALT"])]
+    ids = [{}, {}]
+    for i in range(max(map(len, streams))):
+        for j, rows in enumerate(streams):
+            if i >= len(rows):
+                continue
+            item = rows[i]
+            ids[j][i] = len(result)
+            item["seq"] = len(result)
+            item["links"] = {k: ids[j].get(v) for k, v in item["links"].items()}
+            result.append(item)
+    return result
+
+
 if __name__ == "__main__":
     Path("docs/sample.js").write_text(
-        "const data=" + json.dumps([validate(stream(b)) for b in (True, False)])
+        "const data="
+        + json.dumps([validate(stream(b)) for b in (True, False)] + [mixed()])
     )

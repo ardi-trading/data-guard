@@ -22,3 +22,15 @@ class Validation(unittest.TestCase):
         self.assertNotIn("stale quote", events[1]["flags"])
         self.assertIn("stale quote", events[2]["flags"])
         self.assertEqual(events[2]["links"]["quote"], 0)
+
+    def test_extension(self):
+        rows = e.mixed()
+        self.assertIn("invalid quote", rows[7]["flags"])
+        self.assertEqual(rows[11]["links"]["quote"], 1)
+        for x in rows:
+            for j in x["links"].values():
+                if j is not None:
+                    self.assertLess(j, x["seq"])
+                    self.assertEqual(
+                        rows[j]["row"]["instrument"], x["row"]["instrument"]
+                    )
