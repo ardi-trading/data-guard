@@ -1,7 +1,7 @@
 *{box-sizing:border-box}
 :root{color-scheme:dark;--mint:#67eac2;--line:#293846}
 body{margin:0;background:radial-gradient(ellipse at 80% 0,#143039,transparent 42%),#091119;color:#e9f2fa;font:16px/1.55 system-ui,sans-serif}
-main{width:min(1160px,92%);margin:auto;padding-bottom:70px}
+main{margin:auto;padding-bottom:70px}
 nav,footer,.links,.level{display:flex;align-items:center;justify-content:space-between}
 nav,footer{padding:24px 0;border-bottom:1px solid var(--line);font:600 13px monospace;letter-spacing:1px}
 nav a:first-child:before{content:"◢";font-size:22px;margin-right:10px}
@@ -63,6 +63,10 @@ button{border-color:#b3c7e4}.bad{background:#ffe8e1}.chosen{outline:3px solid #2
 button,select,input{font-family:inherit}
 main{min-width:0}header p{font-size:17px}
 @media(max-width:720px){main{width:94%!important}h1{font-size:34px!important}}
-main{width:min(95%,1470px)}body{font:16px/1.48 Verdana,sans-serif}
+body{font:16px/1.48 Verdana,sans-serif}
 h1{font-size:46px;letter-spacing:-.06em}pre,table{font-family:'Lucida Console',monospace;font-size:13px}
 @media(min-width:1050px){#view{display:grid;grid-template-columns:37% minmax(0,1fr);gap:18px}#view>.stats{grid-column:1/-1;margin:0}#view>.grid{display:block}#view>.grid button{width:40px;padding:4px}.scroll{max-height:820px}}
+
+main{width:calc(100% - 2 * clamp(16px,2.5vw,84px));max-width:none;margin-inline:auto}
+main p{max-width:85ch}
+@media(min-width:1500px){.stats div{padding:18px}section{padding:24px}}
